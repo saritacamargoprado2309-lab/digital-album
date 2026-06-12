@@ -433,120 +433,56 @@ NUMEROS DE ESPACIOS
 
 function renderSlotNumbers(){
 
-const leftPageNumber =
-(currentSpread * 2) - 1;
+leftSlots.innerHTML = "";
+rightSlots.innerHTML = "";
 
-const rightPageNumber =
-currentSpread * 2;
+const pagesToRender = [
+(currentSpread * 2) - 1,
+currentSpread * 2
+];
 
-/* IZQUIERDA */
+pagesToRender.forEach((pageNumber, index) => {
 
-if(slots[leftPageNumber]){
+const container = index === 0 ? leftContainer : rightContainer;
+const layer = index === 0 ? leftSlots : rightSlots;
 
-slots[leftPageNumber].forEach(slot => {
+if(!slots[pageNumber]) return;
 
-if(
-placedStickers[slot.id]
-)
-return;
+slots[pageNumber].forEach(slot => {
 
-const scaled =
-scaleSlot(
-slot,
-leftContainer
-);
+if(placedStickers[slot.id]) return;
 
-const number =
-document.createElement(
-"div"
-);
+const scaleX = container.clientWidth / ORIGINAL_WIDTH;
+const scaleY = container.clientHeight / ORIGINAL_HEIGHT;
 
-number.className =
-"slot-number";
+const box = document.createElement("div");
+box.className = "slot-number";
 
-number.innerHTML =
-"#" + slot.id;
+box.style.left = (slot.x * scaleX) + "px";
+box.style.top = (slot.y * scaleY) + "px";
+box.style.width = (slot.w * scaleX) + "px";
+box.style.height = (slot.h * scaleY) + "px";
+
+box.innerHTML = `#${slot.id}`;
 
 const plus = document.createElement("div");
 plus.className = "slot-plus";
 plus.innerHTML = "+";
 
-plus.addEventListener("click", (e) => {
+plus.onclick = (e) => {
+e.preventDefault();
 e.stopPropagation();
 placeSticker(slot.id);
+};
+
+box.appendChild(plus);
+layer.appendChild(box);
+
 });
-
-number.appendChild(plus);
-
-number.style.left =
-scaled.x + "px";
-
-number.style.top =
-scaled.y + "px";
-
-number.style.width =
-scaled.w + "px";
-
-number.style.height =
-scaled.h + "px";
-
-leftSlots.appendChild(
-number
-);
-
 });
 
 }
 
-/* DERECHA */
-
-if(slots[rightPageNumber]){
-
-slots[rightPageNumber].forEach(slot => {
-
-if(
-placedStickers[slot.id]
-)
-return;
-
-const scaled =
-scaleSlot(
-slot,
-rightContainer
-);
-
-const number =
-document.createElement(
-"div"
-);
-
-number.className =
-"slot-number";
-
-number.innerHTML =
-"#" + slot.id;
-
-number.style.left =
-scaled.x + "px";
-
-number.style.top =
-scaled.y + "px";
-
-number.style.width =
-scaled.w + "px";
-
-number.style.height =
-scaled.h + "px";
-
-rightSlots.appendChild(
-number
-);
-
-});
-
-}
-
-}
 /* =====================================
 PARTE 3
 SOBRES + COLECCIÓN + PEGADO
@@ -809,77 +745,65 @@ e.target.dataset.id
 
 }
 
+function placeSticker(id){
+
+// 🔒 solo si lo tienes en colección
+if(!collection.includes(id)) return;
+
+// 🔒 evitar duplicados
+if(placedStickers[id]) return;
+
+// buscar en qué página está ese sticker
+let pageFound = null;
+
+for(const page in slots){
+const slot = slots[page].find(s => s.id === id);
+if(slot){
+pageFound = parseInt(page);
+break;
+}
+}
+
+if(!pageFound) return;
+
+// guardar
+placedStickers[id] = {
+page: pageFound
+};
+
+savePlaced();
+loadPlacedStickers();
+renderAlbumStickers();
+}
+
 /* ========= DROP ========= */
 
-function dropSticker(
-event,
-isLeft
-){
+function dropSticker(event, isLeft){
 
-if(
-!draggedSticker
-)
-return;
+if(!draggedSticker) return;
 
-const pageNumber =
-isLeft
+const pageNumber = isLeft
 ? ((currentSpread * 2)-1)
 : (currentSpread * 2);
 
-if(
-!slots[pageNumber]
-)
-return;
+if(!slots[pageNumber]) return;
 
-const slot =
-slots[pageNumber].find(
+const slot = slots[pageNumber].find(
 s => s.id === draggedSticker
 );
 
-if(!slot)
-return;
+if(!slot) return;
 
-placedStickers[
-draggedSticker
-] = {
-
+placedStickers[draggedSticker] = {
 page: pageNumber
-
 };
 
-function placeSticker(id){
-
-const info = placedStickers[id];
-if(info) return; // ya está pegado
-
-// buscar slot en TODAS las páginas
-for(const page in slots){
-
-const slot = slots[page].find(s => s.id === id);
-
-if(slot){
-
-placedStickers[id] = { page: parseInt(page) };
-
 savePlaced();
 loadPlacedStickers();
 renderAlbumStickers();
 
-break;
-
 }
 
-}
-
-}
-
-savePlaced();
-
-loadPlacedStickers();
-
-renderAlbumStickers();
-
-}
 
 /* ========= EVENTOS ========= */
 
@@ -915,7 +839,7 @@ function loadPlacedStickers(){
 
 leftSlots.innerHTML = "";
 rightSlots.innerHTML = "";
-
+renderSlotNumbers();
 const leftPageNumber =
 (currentSpread * 2) - 1;
 
@@ -924,7 +848,6 @@ currentSpread * 2;
 
 /* PRIMERO DIBUJA LOS NÚMEROS */
 
-renderSlotNumbers();
 
 /* DESPUÉS DIBUJA LOS STICKERS */
 
