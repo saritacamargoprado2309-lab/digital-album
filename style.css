@@ -370,3 +370,37 @@ border:none !important;
 border-radius:0 !important;
 box-shadow:none !important;
 }
+.slot-plus{
+position:absolute;
+bottom:5px;
+right:5px;
+width:22px;
+height:22px;
+border-radius:50%;
+background:#ff4d6d;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+cursor:pointer;
+font-size:16px;
+}
+
+.slot-plus:hover{
+transform:scale(1.1);
+}
+@keyframes popIn {
+from {
+transform: scale(0.2);
+opacity: 0;
+}
+to {
+transform: scale(1);
+opacity: 1;
+}
+}
+
+.sticker{
+animation: popIn 0.25s ease;
+}

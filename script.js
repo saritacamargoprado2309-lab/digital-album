@@ -467,6 +467,17 @@ number.className =
 number.innerHTML =
 "#" + slot.id;
 
+const plus = document.createElement("div");
+plus.className = "slot-plus";
+plus.innerHTML = "+";
+
+plus.addEventListener("click", (e) => {
+e.stopPropagation();
+placeSticker(slot.id);
+});
+
+number.appendChild(plus);
+
 number.style.left =
 scaled.x + "px";
 
@@ -835,6 +846,32 @@ draggedSticker
 page: pageNumber
 
 };
+
+function placeSticker(id){
+
+const info = placedStickers[id];
+if(info) return; // ya está pegado
+
+// buscar slot en TODAS las páginas
+for(const page in slots){
+
+const slot = slots[page].find(s => s.id === id);
+
+if(slot){
+
+placedStickers[id] = { page: parseInt(page) };
+
+savePlaced();
+loadPlacedStickers();
+renderAlbumStickers();
+
+break;
+
+}
+
+}
+
+}
 
 savePlaced();
 
